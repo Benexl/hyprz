@@ -113,11 +113,6 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
     return lib;
 }
 
-const GenerateHwData = struct {
-    step: std.Build.Step,
-    path: std.Build.LazyPath,
-};
-
 const cflags: []const []const u8 = &.{
     "-std=c++23",
     "-Wall",

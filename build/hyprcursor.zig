@@ -60,7 +60,9 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
         lib.root_module.linkSystemLibrary(system_lib, .{});
     }
 
-    lib.installHeadersDirectory(upstream.path("include/hyprcursor"), "hyprcursor", .{});
+    lib.installHeadersDirectory(upstream.path("include/hyprcursor"), "hyprcursor", .{
+        .include_extensions = &.{ ".cpp", ".hpp" },
+    });
 
     return lib;
 }

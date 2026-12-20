@@ -33,7 +33,9 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
 
     lib.root_module.linkSystemLibrary("pixman-1", .{});
 
-    lib.installHeadersDirectory(upstream.path("include/hyprutils"), "hyprutils", .{});
+    lib.installHeadersDirectory(upstream.path("include/hyprutils"), "hyprutils", .{
+        .include_extensions = &.{ ".cpp", ".hpp" },
+    });
 
     return lib;
 }

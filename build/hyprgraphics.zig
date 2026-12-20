@@ -52,7 +52,9 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
         lib.root_module.linkSystemLibrary(system_lib, .{});
     }
 
-    lib.installHeadersDirectory(upstream.path("include/hyprgraphics"), "hyprgraphics", .{});
+    lib.installHeadersDirectory(upstream.path("include/hyprgraphics"), "hyprgraphics", .{
+        .include_extensions = &.{ ".cpp", ".hpp" },
+    });
 
     return lib;
 }

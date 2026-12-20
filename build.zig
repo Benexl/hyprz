@@ -51,4 +51,22 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
     b.installArtifact(hyprtoolkit);
+
+    const hyprtoolkit_lua = @import("build/hyprtoolkit-lua.zig").addLibrary(b, .{
+        .target = target,
+        .optimize = optimize,
+    });
+    b.installArtifact(hyprtoolkit_lua);
+
+    const hyprwire = @import("build/hyprwire.zig").addLibrary(b, .{
+        .target = target,
+        .optimize = optimize,
+    });
+    b.installArtifact(hyprwire);
+
+    const hyprwire_scanner = @import("build/hyprwire.zig").addExecutable(b, .{
+        .target = target,
+        .optimize = optimize,
+    });
+    b.installArtifact(hyprwire_scanner);
 }

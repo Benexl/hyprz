@@ -96,32 +96,3 @@ const system_libs: []const []const u8 = &.{
     "jxl",
     "heif",
 };
-
-const private_headers: []const []const u8 = &.{
-    "src/helpers/Memory.hpp",
-    "src/image/formats/Avif.hpp",
-    "src/image/formats/Bmp.hpp",
-    "src/image/formats/Gif.hpp",
-    "src/image/formats/Jpeg.hpp",
-    "src/image/formats/JpegXL.hpp",
-    "src/image/formats/Png.hpp",
-    "src/image/formats/Svg.hpp",
-    "src/image/formats/Webp.hpp",
-    "src/image/utils/AnimationDecoder.hpp",
-    "src/image/utils/EncodeSink.hpp",
-    "src/image/utils/Format.hpp",
-    "src/image/utils/Pixels.hpp",
-    "src/resource/resources/AsyncResource.hpp",
-};
-
-const public_headers: []const []const u8 = &.{
-    "include/hyprgraphics/cairo/CairoSurface.hpp",
-    "include/hyprgraphics/color/Color.hpp",
-    "include/hyprgraphics/egl/Egl.hpp",
-    "include/hyprgraphics/image/Image.hpp",
-    "include/hyprgraphics/resource/AsyncResourceGatherer.hpp",
-    "include/hyprgraphics/resource/resources/AsyncResource.hpp",
-    "include/hyprgraphics/resource/resources/ImageResource.hpp",
-    "include/hyprgraphics/resource/resources/StaticImageResource.hpp",
-    "include/hyprgraphics/resource/resources/TextResource.hpp",
-};

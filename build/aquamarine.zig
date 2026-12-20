@@ -90,7 +90,6 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
     lib.root_module.addIncludePath(configure_hwdata.getOutputDir());
     lib.root_module.addIncludePath(protocols_dir);
     lib.root_module.addIncludePath(upstream.path("src"));
-    lib.root_module.addIncludePath(upstream.path("protocols"));
     lib.root_module.addIncludePath(upstream.path("src/include"));
     lib.root_module.addIncludePath(upstream.path("include"));
 

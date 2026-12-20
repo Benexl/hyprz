@@ -10,7 +10,6 @@ pub fn build(b: *std.Build) void {
     });
     b.installArtifact(hyprwayland_scanner);
 
-    // Libraries
     const hyprutils = @import("build/hyprutils.zig").addLibrary(b, .{
         .target = target,
         .optimize = optimize,
@@ -40,4 +39,10 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
     b.installArtifact(hyprcursor_util);
+
+    const aquamarine = @import("build/aquamarine.zig").addLibrary(b, .{
+        .target = target,
+        .optimize = optimize,
+    });
+    b.installArtifact(aquamarine);
 }

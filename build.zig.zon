@@ -1,0 +1,33 @@
+.{
+    .name = .hyprz,
+    .version = "0.0.1",
+    .dependencies = .{
+        .hyprland = .{
+            .url = "https://github.com/hyprwm/Hyprland/archive/refs/heads/main.tar.gz",
+            .hash = "N-V-__8AAB2KlQMOZlA8YZp6QUCCUVQiXAbMvmd8YrzeSw6q",
+        },
+        .@"hyprland-protocols" = .{
+            .url = "https://github.com/hyprwm/hyprland-protocols/archive/refs/heads/main.tar.gz",
+            .hash = "N-V-__8AAAjmAACa_s-TQsgMipiPedk_b_weDpgblwlRzYaK",
+        },
+        .@"hyprwayland-scanner" = .{
+            .url = "https://github.com/hyprwm/hyprwayland-scanner/archive/refs/heads/main.tar.gz",
+            .hash = "N-V-__8AADG2AADW4URbjhncIWv-IFrbS0bJFbZMe9IUwE6F",
+        },
+        .hyprutils = .{
+            .url = "https://github.com/hyprwm/hyprutils/archive/refs/heads/main.tar.gz",
+            .hash = "N-V-__8AACLnBwCG47YK5Ajf1u_jEpV6dEZEKKPrFhVC2k8b",
+        },
+        .hyprgraphics = .{
+            .url = "https://github.com/hyprwm/hyprgraphics/archive/refs/heads/main.tar.gz",
+            .hash = "N-V-__8AANhkDADviJTIHFkjGTe_KGieWGXFrQR3rAsPrUYF",
+        },
+        .hyprlang = .{
+            .url = "https://github.com/hyprwm/hyprlang/archive/refs/heads/main.tar.gz",
+            .hash = "N-V-__8AABMCBACPZ-WSdtYX1Sf8h1U6Mr7j0ZzQ2hg0Ltj7",
+        },
+    },
+    .minimum_zig_version = "0.17.1",
+    .paths = .{""},
+    .fingerprint = 0x807fcf8121d68a25,
+}

@@ -1,0 +1,25 @@
+const std = @import("std");
+
+pub fn build(b: *std.Build) void {
+    const target = b.graph.host;
+    const optimize = b.standardOptimizeOption(.{});
+
+    const hyprwayland_scanner = @import("build/hyprwayland-scanner.zig").addExecutable(b, .{
+        .target = target,
+        .optimize = optimize,
+    });
+    b.installArtifact(hyprwayland_scanner);
+
+    // Libraries
+    const hyprutils = @import("build/hyprutils.zig").addLibrary(b, .{
+        .target = target,
+        .optimize = optimize,
+    });
+    b.installArtifact(hyprutils);
+
+    const hyprgraphics = @import("build/hyprgraphics.zig").addLibrary(b, .{
+        .target = target,
+        .optimize = optimize,
+    });
+    b.installArtifact(hyprgraphics);
+}

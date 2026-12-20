@@ -6,7 +6,7 @@ const Options = struct {
     linkage: std.lang.LinkMode = .dynamic,
 };
 
-const version = "\"0.8.0\"";
+const version = "\"0.6.8\"";
 pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
     const upstream = b.dependency("hyprgraphics", .{});
 

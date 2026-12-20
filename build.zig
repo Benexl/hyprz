@@ -45,4 +45,10 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
     b.installArtifact(aquamarine);
+
+    const hyprtoolkit = @import("build/hyprtoolkit.zig").addLibrary(b, .{
+        .target = target,
+        .optimize = optimize,
+    });
+    b.installArtifact(hyprtoolkit);
 }

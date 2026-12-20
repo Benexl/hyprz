@@ -1,0 +1,60 @@
+const std = @import("std");
+
+const Options = struct {
+    target: std.Build.ResolvedTarget,
+    optimize: std.lang.Optimize,
+    linkage: std.lang.LinkMode = .dynamic,
+};
+
+const version = "\"0.8.0\"";
+pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
+    const upstream = b.dependency("hyprlang", .{});
+
+    const lib = b.addLibrary(.{
+        .name = "hyprlang",
+        .root_module = b.createModule(.{
+            .target = options.target,
+            .optimize = options.optimize,
+            .link_libcpp = true,
+        }),
+        .linkage = options.linkage,
+    });
+    lib.root_module.addCSourceFiles(.{
+        .root = upstream.path(""),
+        .files = files,
+        .language = .cpp,
+        .flags = &.{
+            "-std=c++23",
+            "-Wall",
+            "-Wextra",
+            "-Wpedantic",
+            "-Wno-unused-parameter",
+            "-Wno-unused-value",
+            "-Wno-missing-field-initializers",
+            "-Wno-missing-braces",
+            "-DHYPRLANG_INTERNAL",
+        },
+    });
+
+    lib.root_module.addIncludePath(upstream.path("src"));
+    lib.root_module.addIncludePath(upstream.path("include"));
+
+    lib.root_module.addCMacro("hyprlang_VERSION", version);
+    // lib.root_module.addCMacro("HYPRLAND_DEBUG", version);
+
+    const hyprutils = @import("hyprutils.zig").addLibrary(b, .{
+        .target = options.target,
+        .optimize = options.optimize,
+        .linkage = options.linkage,
+    });
+    lib.root_module.linkLibrary(hyprutils);
+
+    lib.installHeadersDirectory(upstream.path("include"), "hyprlang", .{});
+
+    return lib;
+}
+
+const files: []const []const u8 = &.{
+    "src/common.cpp",
+    "src/config.cpp",
+};

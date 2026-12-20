@@ -22,4 +22,10 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
     b.installArtifact(hyprgraphics);
+
+    const hyprlang = @import("build/hyprlang.zig").addLibrary(b, .{
+        .target = target,
+        .optimize = optimize,
+    });
+    b.installArtifact(hyprlang);
 }

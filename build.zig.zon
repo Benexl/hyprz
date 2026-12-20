@@ -34,6 +34,18 @@
             .url = "https://github.com/hyprwm/aquamarine/archive/refs/heads/main.tar.gz",
             .hash = "N-V-__8AAG9nCQCK4bYcy1ahG4wH6aS_936kE8R4OswjPCND",
         },
+        .hyprtoolkit = .{
+            .url = "https://github.com/hyprwm/hyprtoolkit/archive/refs/heads/main.tar.gz",
+            .hash = "N-V-__8AAE4IKQDDaxKgQDiqY2F0LyvtRsMIZjQZqB-QMEmt",
+        },
+        .@"hyprtoolkit-lua" = .{
+            .url = "https://github.com/hyprwm/hyprtoolkit-lua/archive/refs/heads/main.tar.gz",
+            .hash = "N-V-__8AACJpAwDXoi44Ww_SaC05eCrRi4_mCVvemRL_UEE1",
+        },
+        .hyprwire = .{
+            .url = "https://github.com/hyprwm/hyprwire/archive/refs/heads/main.tar.gz",
+            .hash = "N-V-__8AAALlBgC-vMpHWwry17_Mg2lq3q9NtYlsxRIC1oEw",
+        },
     },
     .minimum_zig_version = "0.17.1",
     .paths = .{""},

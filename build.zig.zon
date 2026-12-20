@@ -26,6 +26,14 @@
             .url = "https://github.com/hyprwm/hyprlang/archive/refs/heads/main.tar.gz",
             .hash = "N-V-__8AABMCBACPZ-WSdtYX1Sf8h1U6Mr7j0ZzQ2hg0Ltj7",
         },
+        .hyprcursor = .{
+            .url = "https://github.com/hyprwm/hyprcursor/archive/refs/heads/main.tar.gz",
+            .hash = "N-V-__8AAPCpAQBfwNM8MSHH2TwXPYx1N5ASRFt54B6M1s46",
+        },
+        .aquamarine = .{
+            .url = "https://github.com/hyprwm/aquamarine/archive/refs/heads/main.tar.gz",
+            .hash = "N-V-__8AAG9nCQCK4bYcy1ahG4wH6aS_936kE8R4OswjPCND",
+        },
     },
     .minimum_zig_version = "0.17.1",
     .paths = .{""},

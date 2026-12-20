@@ -28,4 +28,16 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
     b.installArtifact(hyprlang);
+
+    const hyprcursor = @import("build/hyprcursor.zig").addLibrary(b, .{
+        .target = target,
+        .optimize = optimize,
+    });
+    b.installArtifact(hyprcursor);
+
+    const hyprcursor_util = @import("build/hyprcursor.zig").addExecutable(b, .{
+        .target = target,
+        .optimize = optimize,
+    });
+    b.installArtifact(hyprcursor_util);
 }

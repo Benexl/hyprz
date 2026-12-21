@@ -34,15 +34,20 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
     });
     const protocols_wf = b.addWriteFiles();
 
-    const hyprwayland_scanner_args: []const []const []const u8 = &.{
-        &.{ "--wayland-enums", "--client", "/usr/share/wayland/wayland.xml" },
-        &.{ "--client", "/usr/share/wayland-protocols/stable/xdg-shell/xdg-shell.xml" },
-        &.{ "--client", "/usr/share/wayland-protocols/stable/linux-dmabuf/linux-dmabuf-v1.xml" },
+    const hyprwayland_scanner_args: []const struct {
+        args: []const []const u8,
+        path: std.Build.LazyPath,
+    } = &.{
+        // system
+        .{ .args = &.{ "--wayland-enums", "--client" }, .path = b.graph.cwdRelativePath("/usr/share/wayland/wayland.xml") },
+        .{ .args = &.{"--client"}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/stable/xdg-shell/xdg-shell.xml") },
+        .{ .args = &.{"--client"}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/stable/linux-dmabuf/linux-dmabuf-v1.xml") },
     };
 
-    for (hyprwayland_scanner_args) |args| {
+    for (hyprwayland_scanner_args) |cmd| {
         const run = b.addRunArtifact(hyprwayland_scanner);
-        run.addArgs(args);
+        run.addArgs(cmd.args);
+        run.addFileArg2(cmd.path, .{});
         const dir = run.addOutputDirectoryArg2("protocols", .{});
         _ = protocols_wf.addCopyDirectory(dir, "protocols", .{
             .include_extensions = &.{ ".cpp", ".hpp" },

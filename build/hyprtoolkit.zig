@@ -34,29 +34,34 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
     });
     const protocols_wf = b.addWriteFiles();
 
-    const hyprwayland_scanner_args: []const []const []const u8 = &.{
-        &.{ "--wayland-enums", "--client", "/usr/share/wayland/wayland.xml" },
-        &.{ "--client", "/usr/share/wayland-protocols/stable/xdg-shell/xdg-shell.xml" },
-        &.{ "--client", "/usr/share/wayland-protocols/unstable/xdg-output/xdg-output-unstable-v1.xml" },
-        &.{ "--client", "/usr/share/wayland-protocols/stable/linux-dmabuf/linux-dmabuf-v1.xml" },
-        &.{ "--client", "/usr/share/wayland-protocols/staging/fractional-scale/fractional-scale-v1.xml" },
-        &.{ "--client", "/usr/share/wayland-protocols/stable/viewporter/viewporter.xml" },
-        &.{ "--client", "/usr/share/wayland-protocols/staging/cursor-shape/cursor-shape-v1.xml" },
-        &.{ "--client", "/usr/share/wayland-protocols/staging/ext-session-lock/ext-session-lock-v1.xml" },
-        &.{ "--client", "/usr/share/wayland-protocols/staging/ext-foreign-toplevel-list/ext-foreign-toplevel-list-v1.xml" },
-        &.{ "--client", "/usr/share/wayland-protocols/staging/ext-image-capture-source/ext-image-capture-source-v1.xml" },
-        &.{ "--client", "/usr/share/wayland-protocols/staging/ext-image-copy-capture/ext-image-copy-capture-v1.xml" },
-        &.{ "--client", "/usr/share/wayland-protocols/stable/tablet/tablet-v2.xml" },
-        &.{ "--client", "/usr/share/wayland-protocols/unstable/text-input/text-input-unstable-v3.xml" },
-        &.{ "--client", "/usr/share/wayland-protocols/staging/linux-drm-syncobj/linux-drm-syncobj-v1.xml" },
-        &.{ "--client", upstream.builder.root.joinString(b.allocator, "protocols/wlr-layer-shell-unstable-v1.xml") catch @panic("OOM") },
-        &.{ "--client", "/usr/share/wayland-protocols/unstable/keyboard-shortcuts-inhibit/keyboard-shortcuts-inhibit-unstable-v1.xml" },
-        &.{ "--client", "/usr/share/wayland-protocols/unstable/xdg-decoration/xdg-decoration-unstable-v1.xml" },
+    const hyprwayland_scanner_args: []const struct {
+        args: []const []const u8,
+        path: std.Build.LazyPath,
+    } = &.{
+        // system
+        .{ .args = &.{ "--wayland-enums", "--client" }, .path = b.graph.cwdRelativePath("/usr/share/wayland/wayland.xml") },
+        .{ .args = &.{"--client"}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/stable/xdg-shell/xdg-shell.xml") },
+        .{ .args = &.{"--client"}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/unstable/xdg-output/xdg-output-unstable-v1.xml") },
+        .{ .args = &.{"--client"}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/stable/linux-dmabuf/linux-dmabuf-v1.xml") },
+        .{ .args = &.{"--client"}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/fractional-scale/fractional-scale-v1.xml") },
+        .{ .args = &.{"--client"}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/stable/viewporter/viewporter.xml") },
+        .{ .args = &.{"--client"}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/cursor-shape/cursor-shape-v1.xml") },
+        .{ .args = &.{"--client"}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/ext-session-lock/ext-session-lock-v1.xml") },
+        .{ .args = &.{"--client"}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/ext-foreign-toplevel-list/ext-foreign-toplevel-list-v1.xml") },
+        .{ .args = &.{"--client"}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/ext-image-capture-source/ext-image-capture-source-v1.xml") },
+        .{ .args = &.{"--client"}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/ext-image-copy-capture/ext-image-copy-capture-v1.xml") },
+        .{ .args = &.{"--client"}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/stable/tablet/tablet-v2.xml") },
+        .{ .args = &.{"--client"}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/unstable/text-input/text-input-unstable-v3.xml") },
+        .{ .args = &.{"--client"}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/linux-drm-syncobj/linux-drm-syncobj-v1.xml") },
+        .{ .args = &.{"--client"}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/unstable/keyboard-shortcuts-inhibit/keyboard-shortcuts-inhibit-unstable-v1.xml") },
+        .{ .args = &.{"--client"}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/unstable/xdg-decoration/xdg-decoration-unstable-v1.xml") },
+        .{ .args = &.{"--client"}, .path = upstream.path("protocols/wlr-layer-shell-unstable-v1.xml") },
     };
 
-    for (hyprwayland_scanner_args) |args| {
+    for (hyprwayland_scanner_args) |cmd| {
         const run = b.addRunArtifact(hyprwayland_scanner);
-        run.addArgs(args);
+        run.addArgs(cmd.args);
+        run.addFileArg2(cmd.path, .{});
         const dir = run.addOutputDirectoryArg2("protocols", .{});
         _ = protocols_wf.addCopyDirectory(dir, "protocols", .{
             .include_extensions = &.{ ".cpp", ".hpp" },

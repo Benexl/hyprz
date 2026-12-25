@@ -15,7 +15,7 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
         .root_module = b.createModule(.{
             .target = options.target,
             .optimize = options.optimize,
-            .link_libcpp = true,
+            .link_libcpp = false,
         }),
         .linkage = options.linkage,
     });
@@ -75,7 +75,7 @@ pub fn addExecutable(b: *std.Build, options: Options) *std.Build.Step.Compile {
         .root_module = b.createModule(.{
             .target = options.target,
             .optimize = options.optimize,
-            .link_libcpp = true,
+            .link_libcpp = false,
         }),
     });
     exe.root_module.addCSourceFile(.{
@@ -121,6 +121,7 @@ const files: []const []const u8 = &.{
 };
 
 const system_libs: []const []const u8 = &.{
+    "stdc++",
     "zip",
     "cairo",
     "cairo",

@@ -50,7 +50,7 @@ pub fn build(b: *std.Build) void {
         .root_module = b.createModule(.{
             .target = target,
             .optimize = optimize,
-            .link_libcpp = true,
+            .link_libcpp = false,
         }),
     });
     exe.root_module.addCMacro("HYPRLAND_VERSION", version);
@@ -64,6 +64,7 @@ pub fn build(b: *std.Build) void {
         }),
     });
     const gen_shaders = b.addRunArtifact(tool_generate_shader_includes);
+    gen_shaders.addArg("--hyprland");
     gen_shaders.addDirectoryArg2(upstream.path("src/render/shaders/glsl"), .{});
     const shaders_output = gen_shaders.addOutputDirectoryArg2("shaders", .{});
     _ = hyprdir_wf.addCopyDirectory(shaders_output, "src/render/shaders", .{});
@@ -821,6 +822,7 @@ const generated_protocol_files: []const []const u8 = &.{
 };
 
 const system_libs: []const []const u8 = &.{
+    "stdc++",
     "lua5.5",
     "xkbcommon",
     "uuid",

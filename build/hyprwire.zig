@@ -15,7 +15,7 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
         .root_module = b.createModule(.{
             .target = options.target,
             .optimize = options.optimize,
-            .link_libcpp = true,
+            .link_libcpp = false,
         }),
         .linkage = options.linkage,
     });
@@ -58,7 +58,7 @@ pub fn addExecutable(b: *std.Build, options: Options) *std.Build.Step.Compile {
         .root_module = b.createModule(.{
             .target = options.target,
             .optimize = options.optimize,
-            .link_libcpp = true,
+            .link_libcpp = false,
         }),
     });
 
@@ -126,5 +126,6 @@ const files: []const []const u8 = &.{
 };
 
 const system_libs: []const []const u8 = &.{
+    "stdc++",
     "ffi",
 };

@@ -128,8 +128,7 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
     lib.root_module.addIncludePath(src_dir);
     lib.root_module.addIncludePath(includes_dir);
 
-    lib.root_module.addSystemIncludePath(b.graph.cwdRelativePath("/usr/include/c++/16"));
-    lib.root_module.addSystemIncludePath(b.graph.cwdRelativePath("/usr/include/c++/16/x86_64-pc-linux-gnu"));
+    @import("libstdcpp.zig").add(b, lib.root_module);
     lib.root_module.addCMacro("HYPRTOOLKIT_VERSION", version);
     // lib.root_module.addCMacro("HYPRLAND_DEBUG", version);
 

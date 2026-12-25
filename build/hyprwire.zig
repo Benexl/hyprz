@@ -30,8 +30,7 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
     lib.root_module.addIncludePath(upstream.path("src"));
     lib.root_module.addIncludePath(upstream.path("include"));
 
-    lib.root_module.addSystemIncludePath(b.graph.cwdRelativePath("/usr/include/c++/16"));
-    lib.root_module.addSystemIncludePath(b.graph.cwdRelativePath("/usr/include/c++/16/x86_64-pc-linux-gnu"));
+    @import("libstdcpp.zig").add(b, lib.root_module);
     lib.root_module.addCMacro("HYPRWIRE_VERSION", version);
     // lib.root_module.addCMacro("HYPRLAND_DEBUG", version);
 
@@ -72,8 +71,7 @@ pub fn addExecutable(b: *std.Build, options: Options) *std.Build.Step.Compile {
 
     exe.root_module.addIncludePath(upstream.path("include"));
 
-    exe.root_module.addSystemIncludePath(b.graph.cwdRelativePath("/usr/include/c++/16"));
-    exe.root_module.addSystemIncludePath(b.graph.cwdRelativePath("/usr/include/c++/16/x86_64-pc-linux-gnu"));
+    @import("libstdcpp.zig").add(b, exe.root_module);
     exe.root_module.addCMacro("SCANNER_VERSION", version);
     // lib.root_module.addCMacro("HYPRLAND_DEBUG", version);
 

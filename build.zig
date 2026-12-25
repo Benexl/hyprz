@@ -187,8 +187,7 @@ pub fn build(b: *std.Build) void {
     exe.root_module.addIncludePath(hyprprotocols_dir);
 
     // system include paths
-    exe.root_module.addSystemIncludePath(b.graph.cwdRelativePath("/usr/include/c++/16"));
-    exe.root_module.addSystemIncludePath(b.graph.cwdRelativePath("/usr/include/c++/16/x86_64-pc-linux-gnu"));
+    @import("build/libstdcpp.zig").add(b, exe.root_module);
     exe.root_module.addSystemIncludePath(
         b.graph.cwdRelativePath("/usr/include/libei-1.0"),
     );
@@ -824,7 +823,6 @@ const generated_protocol_files: []const []const u8 = &.{
 };
 
 const system_libs: []const []const u8 = &.{
-    "stdc++",
     "lua5.5",
     "xkbcommon",
     "uuid",

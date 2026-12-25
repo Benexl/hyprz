@@ -1,8 +1,8 @@
 const std = @import("std");
 
 const Hyprproject = enum {
-    hyprland,
-    hyprtoolkit,
+    @"--hyprland",
+    @"--hyprtoolkit",
 };
 
 pub fn main(init: std.process.Init) !void {
@@ -31,7 +31,7 @@ pub fn main(init: std.process.Init) !void {
     const w = &shaders_writer.interface;
 
     switch (hyprproject) {
-        .hyprland => try w.writeAll(
+        .@"--hyprland" => try w.writeAll(
             \\#pragma once
             \\#include <algorithm>
             \\#include <array>
@@ -43,7 +43,7 @@ pub fn main(init: std.process.Init) !void {
             \\}(std::to_array<std::pair<std::string_view, std::string_view>>({
             \\
         ),
-        .hyprtoolkit => try w.writeAll(
+        .@"--hyprtoolkit" => try w.writeAll(
             \\#pragma once
             \\#include <map>
             \\static const std::map<std::string, std::string> SHADERS = {
@@ -60,7 +60,7 @@ pub fn main(init: std.process.Init) !void {
         {
             const shader_inc_file = try output_dir.createFile(
                 io,
-                try arena.print("{s}.inc", .{ entry.name, "inc" }),
+                try arena.print("{s}.inc", .{entry.name}),
                 .{},
             );
             defer shader_inc_file.close(io);
@@ -88,8 +88,8 @@ pub fn main(init: std.process.Init) !void {
     };
 
     switch (hyprproject) {
-        .hyprland => try w.writeAll("}));\n"),
-        .hyprtoolkit => try w.writeAll("};\n"),
+        .@"--hyprland" => try w.writeAll("}));\n"),
+        .@"--hyprtoolkit" => try w.writeAll("};\n"),
     }
 
     try w.flush();

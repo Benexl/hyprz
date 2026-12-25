@@ -14,7 +14,7 @@ pub fn addExecutable(b: *std.Build, options: Options) *std.Build.Step.Compile {
         .root_module = b.createModule(.{
             .target = options.target,
             .optimize = options.optimize,
-            .link_libcpp = false,
+            .link_libcpp = true,
         }),
     });
 
@@ -23,7 +23,6 @@ pub fn addExecutable(b: *std.Build, options: Options) *std.Build.Step.Compile {
         .language = .cpp,
         .flags = &.{"-std=c++23"},
     });
-    @import("libstdcpp.zig").add(b, exe.root_module);
     exe.root_module.addCMacro("SCANNER_VERSION", version);
 
     exe.root_module.linkSystemLibrary("pugixml", .{});

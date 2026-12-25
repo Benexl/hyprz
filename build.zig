@@ -50,7 +50,7 @@ pub fn build(b: *std.Build) void {
         .root_module = b.createModule(.{
             .target = target,
             .optimize = optimize,
-            .link_libcpp = false,
+            .link_libcpp = true,
         }),
     });
     exe.root_module.addCMacro("HYPRLAND_VERSION", version);
@@ -187,7 +187,6 @@ pub fn build(b: *std.Build) void {
     exe.root_module.addIncludePath(hyprprotocols_dir);
 
     // system include paths
-    @import("build/libstdcpp.zig").add(b, exe.root_module);
     exe.root_module.addSystemIncludePath(
         b.graph.cwdRelativePath("/usr/include/libei-1.0"),
     );

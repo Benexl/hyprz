@@ -15,7 +15,7 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
         .root_module = b.createModule(.{
             .target = options.target,
             .optimize = options.optimize,
-            .link_libcpp = false,
+            .link_libcpp = true,
         }),
         .linkage = options.linkage,
     });
@@ -39,7 +39,6 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
     lib.root_module.addIncludePath(upstream.path("src"));
     lib.root_module.addIncludePath(upstream.path("include"));
 
-    @import("libstdcpp.zig").add(b, lib.root_module);
     lib.root_module.addCMacro("hyprlang_VERSION", version);
     // lib.root_module.addCMacro("HYPRLAND_DEBUG", version);
 

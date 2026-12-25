@@ -7,6 +7,53 @@ pub fn build(b: *std.Build) void {
 
     const upstream = b.dependency("hyprland", .{});
 
+    // hyprland expects the generated files to be in its root dir and hardcodes relative paths so we have to create a copy
+    const hyprdir_wf = b.addWriteFiles();
+    const hyprdir = hyprdir_wf.getDirectory();
+
+    const hyprsrc_dir = hyprdir_wf.addCopyDirectory(upstream.path("src"), "src", .{
+        .include_extensions = &.{
+            ".h",    ".hpp",  ".c",    ".cpp",
+            ".glsl", ".frag", ".vert",
+        },
+    });
+
+    _ = hyprdir_wf.addCopyFile(
+        upstream.path("scripts/generateShaderIncludes.sh"),
+        "scripts/generateShaderIncludes.sh",
+    );
+
+    const gen_shaders = b.addSystemCommand(&.{"sh"});
+    gen_shaders.addFileArg(hyprdir.path(b, "scripts/generateShaderIncludes.sh"));
+    gen_shaders.setCwd(hyprdir);
+
+    const hyprprotocols_dir = hyprdir_wf.addCopyDirectory(upstream.path("protocols"), "protocols", .{ .include_extensions = &.{ ".h", ".hpp", ".c", ".cpp" } });
+
+    _ = hyprdir_wf.add("src/version.h",
+        \\#pragma once
+        \\#define GIT_COMMIT_HASH    "unknown"
+        \\#define GIT_BRANCH         "unknown"
+        \\#define GIT_COMMIT_MESSAGE "unknown"
+        \\#define GIT_COMMIT_DATE    "unknown"
+        \\#define GIT_DIRTY          "unknown"
+        \\#define GIT_TAG            "unknown"
+        \\#define GIT_COMMITS        "0"
+        \\#define AQUAMARINE_VERSION "0.16.0"
+        \\#define AQUAMARINE_VERSION_MAJOR 0
+        \\#define AQUAMARINE_VERSION_MINOR 16
+        \\#define AQUAMARINE_VERSION_PATCH 0
+        \\#define HYPRUTILS_VERSION    "0.14.5"
+        \\#define HYPRCURSOR_VERSION   "0.1.14"
+        \\#define HYPRGRAPHICS_VERSION "0.8.0"
+    );
+
+    _ = hyprdir_wf.addCopyFile(upstream.path("example/hyprland.lua"), "example/hyprland.lua");
+
+    // other executables paths
+    _ = hyprdir_wf.addCopyDirectory(upstream.path("hyprctl"), "hyprctl", .{ .include_extensions = &.{ ".h", ".hpp", ".c", ".cpp" } });
+    _ = hyprdir_wf.addCopyDirectory(upstream.path("hyprpm"), "hyprpm", .{ .include_extensions = &.{ ".h", ".hpp", ".c", ".cpp" } });
+    _ = hyprdir_wf.addCopyDirectory(upstream.path("start"), "start", .{ .include_extensions = &.{ ".h", ".hpp", ".c", ".cpp" } });
+
     const exe = b.addExecutable(.{
         .name = "hyprland",
         .root_module = b.createModule(.{
@@ -15,11 +62,12 @@ pub fn build(b: *std.Build) void {
             .link_libcpp = true,
         }),
     });
+    exe.step.dependOn(&gen_shaders.step);
 
     exe.root_module.addCMacro("HYPRLAND_VERSION", version);
 
     exe.root_module.addCSourceFiles(.{
-        .root = upstream.path(""),
+        .root = hyprdir,
         .files = files,
         .language = .cpp,
         .flags = cflags,
@@ -31,31 +79,86 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
     b.installArtifact(hyprwayland_scanner);
-    const protocols_wf = b.addWriteFiles();
 
+    const hyprland_protocols = b.dependency("hyprland-protocols", .{});
     const hyprwayland_scanner_args: []const struct {
         args: []const []const u8,
         path: std.Build.LazyPath,
     } = &.{
-        // system
-        .{ .args = &.{ "--wayland-enums", "--client" }, .path = b.graph.cwdRelativePath("/usr/share/wayland/wayland.xml") },
-        .{ .args = &.{"--client"}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/stable/xdg-shell/xdg-shell.xml") },
-        .{ .args = &.{"--client"}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/stable/linux-dmabuf/linux-dmabuf-v1.xml") },
-        // upstream
-        .{ .args = &.{"--client"}, .path = upstream.path("protocols/wlr-virtual-pointer-unstable-v1.xml") },
-        .{ .args = &.{"--client"}, .path = upstream.path("protocols/xx-hotkey-v1.xml") },
-        .{ .args = &.{"--client"}, .path = upstream.path("protocols/input-method-unstable-v2.xml") },
-        .{ .args = &.{"--client"}, .path = upstream.path("protocols/kde-server-decoration.xml") },
-        .{ .args = &.{"--client"}, .path = upstream.path("protocols/vicinae-hotkey-v1.xml") },
-        .{ .args = &.{"--client"}, .path = upstream.path("protocols/virtual-keyboard-unstable-v1.xml") },
-        .{ .args = &.{"--client"}, .path = upstream.path("protocols/wayland-drm.xml") },
-        .{ .args = &.{"--client"}, .path = upstream.path("protocols/wlr-data-control-unstable-v1.xml") },
-        .{ .args = &.{"--client"}, .path = upstream.path("protocols/wlr-foreign-toplevel-management-unstable-v1.xml") },
-        .{ .args = &.{"--client"}, .path = upstream.path("protocols/wlr-gamma-control-unstable-v1.xml") },
-        .{ .args = &.{"--client"}, .path = upstream.path("protocols/wlr-layer-shell-unstable-v1.xml") },
-        .{ .args = &.{"--client"}, .path = upstream.path("protocols/wlr-output-management-unstable-v1.xml") },
-        .{ .args = &.{"--client"}, .path = upstream.path("protocols/wlr-output-power-management-unstable-v1.xml") },
-        .{ .args = &.{"--client"}, .path = upstream.path("protocols/wlr-screencopy-unstable-v1.xml") },
+        // system: wayland
+        .{ .args = &.{"--wayland-enums"}, .path = b.graph.cwdRelativePath("/usr/share/wayland/wayland.xml") },
+
+        // system: wayland-protocols (43)
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/unstable/text-input/text-input-unstable-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/tearing-control/tearing-control-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/fractional-scale/fractional-scale-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/unstable/xdg-output/xdg-output-unstable-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/cursor-shape/cursor-shape-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/unstable/idle-inhibit/idle-inhibit-unstable-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/unstable/relative-pointer/relative-pointer-unstable-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/unstable/xdg-decoration/xdg-decoration-unstable-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/alpha-modifier/alpha-modifier-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/ext-foreign-toplevel-list/ext-foreign-toplevel-list-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/unstable/pointer-gestures/pointer-gestures-unstable-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/unstable/keyboard-shortcuts-inhibit/keyboard-shortcuts-inhibit-unstable-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/unstable/text-input/text-input-unstable-v3.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/unstable/pointer-constraints/pointer-constraints-unstable-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/unstable/xdg-foreign/xdg-foreign-unstable-v2.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/xdg-activation/xdg-activation-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/ext-idle-notify/ext-idle-notify-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/ext-session-lock/ext-session-lock-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/stable/tablet/tablet-v2.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/stable/presentation-time/presentation-time.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/stable/xdg-shell/xdg-shell.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/unstable/primary-selection/primary-selection-unstable-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/xwayland-shell/xwayland-shell-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/stable/viewporter/viewporter.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/stable/linux-dmabuf/linux-dmabuf-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/drm-lease/drm-lease-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/linux-drm-syncobj/linux-drm-syncobj-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/xdg-dialog/xdg-dialog-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/single-pixel-buffer/single-pixel-buffer-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/security-context/security-context-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/content-type/content-type-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/color-management/color-management-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/color-representation/color-representation-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/xdg-toplevel-tag/xdg-toplevel-tag-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/xdg-system-bell/xdg-system-bell-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/ext-workspace/ext-workspace-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/ext-data-control/ext-data-control-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/pointer-warp/pointer-warp-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/fifo/fifo-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/commit-timing/commit-timing-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/ext-image-capture-source/ext-image-capture-source-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/ext-image-copy-capture/ext-image-copy-capture-v1.xml") },
+        .{ .args = &.{}, .path = b.graph.cwdRelativePath("/usr/share/wayland-protocols/staging/ext-background-effect/ext-background-effect-v1.xml") },
+
+        // upstream local protocols (14)
+        .{ .args = &.{}, .path = upstream.path("protocols/wlr-screencopy-unstable-v1.xml") },
+        .{ .args = &.{}, .path = upstream.path("protocols/wlr-gamma-control-unstable-v1.xml") },
+        .{ .args = &.{}, .path = upstream.path("protocols/wlr-foreign-toplevel-management-unstable-v1.xml") },
+        .{ .args = &.{}, .path = upstream.path("protocols/wlr-output-power-management-unstable-v1.xml") },
+        .{ .args = &.{}, .path = upstream.path("protocols/virtual-keyboard-unstable-v1.xml") },
+        .{ .args = &.{}, .path = upstream.path("protocols/wlr-virtual-pointer-unstable-v1.xml") },
+        .{ .args = &.{}, .path = upstream.path("protocols/input-method-unstable-v2.xml") },
+        .{ .args = &.{}, .path = upstream.path("protocols/wlr-output-management-unstable-v1.xml") },
+        .{ .args = &.{}, .path = upstream.path("protocols/kde-server-decoration.xml") },
+        .{ .args = &.{}, .path = upstream.path("protocols/vicinae-hotkey-v1.xml") },
+        .{ .args = &.{}, .path = upstream.path("protocols/xx-hotkey-v1.xml") },
+        .{ .args = &.{}, .path = upstream.path("protocols/wlr-data-control-unstable-v1.xml") },
+        .{ .args = &.{}, .path = upstream.path("protocols/wlr-layer-shell-unstable-v1.xml") },
+        .{ .args = &.{}, .path = upstream.path("protocols/wayland-drm.xml") },
+
+        // hyprland-protocols (9)
+        .{ .args = &.{}, .path = hyprland_protocols.path("protocols/hyprland-global-shortcuts-v1.xml") },
+        .{ .args = &.{}, .path = hyprland_protocols.path("protocols/hyprland-toplevel-export-v1.xml") },
+        .{ .args = &.{}, .path = hyprland_protocols.path("protocols/hyprland-focus-grab-v1.xml") },
+        .{ .args = &.{}, .path = hyprland_protocols.path("protocols/hyprland-ctm-control-v1.xml") },
+        .{ .args = &.{}, .path = hyprland_protocols.path("protocols/hyprland-surface-v1.xml") },
+        .{ .args = &.{}, .path = hyprland_protocols.path("protocols/hyprland-lock-notify-v1.xml") },
+        .{ .args = &.{}, .path = hyprland_protocols.path("protocols/hyprland-toplevel-mapping-v1.xml") },
+        .{ .args = &.{}, .path = hyprland_protocols.path("protocols/hyprland-workspace-image-capture-source-v1.xml") },
+        .{ .args = &.{}, .path = hyprland_protocols.path("protocols/hyprland-input-capture-v1.xml") },
     };
 
     for (hyprwayland_scanner_args) |cmd| {
@@ -63,41 +166,28 @@ pub fn build(b: *std.Build) void {
         run.addArgs(cmd.args);
         run.addFileArg2(cmd.path, .{});
         const dir = run.addOutputDirectoryArg2("protocols", .{});
-        _ = protocols_wf.addCopyDirectory(dir, "protocols", .{
-            .include_extensions = &.{ ".cpp", ".hpp" },
+        _ = hyprdir_wf.addCopyDirectory(dir, "protocols", .{
+            .include_extensions = &.{ ".cpp", ".hpp", ".h", ".c" },
         });
     }
 
-    const protocols_dir = protocols_wf.getDirectory().path(b, "protocols");
-    exe.step.dependOn(&protocols_wf.step);
-
     exe.root_module.addCSourceFiles(.{
-        .root = protocols_dir,
-        .files = &.{
-            "wayland.cpp",
-            "xdg-shell.cpp",
-            "linux-dmabuf-v1.cpp",
-            "wlr-virtual-pointer-unstable-v1.cpp",
-            "xx-hotkey-v1.cpp",
-            "input-method-unstable-v2.cpp",
-            "kde-server-decoration.cpp",
-            "vicinae-hotkey-v1.cpp",
-            "virtual-keyboard-unstable-v1.cpp",
-            "wayland-drm.cpp",
-            "wlr-data-control-unstable-v1.cpp",
-            "wlr-foreign-toplevel-management-unstable-v1.cpp",
-            "wlr-gamma-control-unstable-v1.cpp",
-            "wlr-layer-shell-unstable-v1.cpp",
-            "wlr-output-management-unstable-v1.cpp",
-            "wlr-output-power-management-unstable-v1.cpp",
-            "wlr-screencopy-unstable-v1.cpp",
-        },
+        .root = hyprdir,
+        .files = generated_protocol_files,
         .language = .cpp,
         .flags = cflags,
     });
-    exe.root_module.addIncludePath(upstream.path("src"));
-    exe.root_module.addIncludePath(protocols_dir);
 
+    // add includes
+    exe.root_module.addIncludePath(hyprsrc_dir);
+    exe.root_module.addIncludePath(hyprprotocols_dir);
+
+    // system include paths
+    exe.root_module.addSystemIncludePath(
+        b.graph.cwdRelativePath("/usr/include/libei-1.0"),
+    );
+
+    // link other hyprprojects
     const hyprutils = @import("build/hyprutils.zig").addLibrary(b, .{
         .target = target,
         .optimize = optimize,
@@ -149,9 +239,9 @@ pub fn build(b: *std.Build) void {
     for (system_libs) |system_lib| {
         exe.root_module.linkSystemLibrary(system_lib, .{});
     }
-
     b.installArtifact(exe);
 }
+
 const cflags: []const []const u8 = &.{
     "-std=c++26",
     "-Wall",
@@ -648,6 +738,81 @@ const files: []const []const u8 = &.{
     "src/xwayland/XSurface.cpp",
     "src/xwayland/XWM.cpp",
     "src/xwayland/XWayland.cpp",
+};
+
+const generated_protocol_files: []const []const u8 = &.{
+    // system: wayland + wayland-protocols
+    "protocols/wayland.cpp",
+    "protocols/text-input-unstable-v1.cpp",
+    "protocols/tearing-control-v1.cpp",
+    "protocols/fractional-scale-v1.cpp",
+    "protocols/xdg-output-unstable-v1.cpp",
+    "protocols/cursor-shape-v1.cpp",
+    "protocols/idle-inhibit-unstable-v1.cpp",
+    "protocols/relative-pointer-unstable-v1.cpp",
+    "protocols/xdg-decoration-unstable-v1.cpp",
+    "protocols/alpha-modifier-v1.cpp",
+    "protocols/ext-foreign-toplevel-list-v1.cpp",
+    "protocols/pointer-gestures-unstable-v1.cpp",
+    "protocols/keyboard-shortcuts-inhibit-unstable-v1.cpp",
+    "protocols/text-input-unstable-v3.cpp",
+    "protocols/pointer-constraints-unstable-v1.cpp",
+    "protocols/xdg-foreign-unstable-v2.cpp",
+    "protocols/xdg-activation-v1.cpp",
+    "protocols/ext-idle-notify-v1.cpp",
+    "protocols/ext-session-lock-v1.cpp",
+    "protocols/tablet-v2.cpp",
+    "protocols/presentation-time.cpp",
+    "protocols/xdg-shell.cpp",
+    "protocols/primary-selection-unstable-v1.cpp",
+    "protocols/xwayland-shell-v1.cpp",
+    "protocols/viewporter.cpp",
+    "protocols/linux-dmabuf-v1.cpp",
+    "protocols/drm-lease-v1.cpp",
+    "protocols/linux-drm-syncobj-v1.cpp",
+    "protocols/xdg-dialog-v1.cpp",
+    "protocols/single-pixel-buffer-v1.cpp",
+    "protocols/security-context-v1.cpp",
+    "protocols/content-type-v1.cpp",
+    "protocols/color-management-v1.cpp",
+    "protocols/color-representation-v1.cpp",
+    "protocols/xdg-toplevel-tag-v1.cpp",
+    "protocols/xdg-system-bell-v1.cpp",
+    "protocols/ext-workspace-v1.cpp",
+    "protocols/ext-data-control-v1.cpp",
+    "protocols/pointer-warp-v1.cpp",
+    "protocols/fifo-v1.cpp",
+    "protocols/commit-timing-v1.cpp",
+    "protocols/ext-image-capture-source-v1.cpp",
+    "protocols/ext-image-copy-capture-v1.cpp",
+    "protocols/ext-background-effect-v1.cpp",
+
+    // upstream local protocols
+    "protocols/wlr-screencopy-unstable-v1.cpp",
+    "protocols/wlr-gamma-control-unstable-v1.cpp",
+    "protocols/wlr-foreign-toplevel-management-unstable-v1.cpp",
+    "protocols/wlr-output-power-management-unstable-v1.cpp",
+    "protocols/virtual-keyboard-unstable-v1.cpp",
+    "protocols/wlr-virtual-pointer-unstable-v1.cpp",
+    "protocols/input-method-unstable-v2.cpp",
+    "protocols/wlr-output-management-unstable-v1.cpp",
+    "protocols/kde-server-decoration.cpp",
+    "protocols/vicinae-hotkey-v1.cpp",
+    "protocols/xx-hotkey-v1.cpp",
+    "protocols/wlr-data-control-unstable-v1.cpp",
+    "protocols/wlr-layer-shell-unstable-v1.cpp",
+    "protocols/wayland-drm.cpp",
+
+    // hyprland-protocols
+    "protocols/hyprland-global-shortcuts-v1.cpp",
+    "protocols/hyprland-toplevel-export-v1.cpp",
+    "protocols/hyprland-focus-grab-v1.cpp",
+    "protocols/hyprland-ctm-control-v1.cpp",
+    "protocols/hyprland-surface-v1.cpp",
+    "protocols/hyprland-lock-notify-v1.cpp",
+    "protocols/hyprland-toplevel-mapping-v1.cpp",
+    "protocols/hyprland-workspace-image-capture-source-v1.cpp",
+    "protocols/hyprland-input-capture-v1.cpp",
 };
 
 const system_libs: []const []const u8 = &.{

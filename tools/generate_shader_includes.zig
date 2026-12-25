@@ -29,8 +29,8 @@ pub fn main(init: std.process.Init) !void {
         \\#include <string_view>
         \\#include <utility>
         \\inline constexpr auto SHADERS = [](auto shaders) {
-        \\   std::ranges::sort(shaders, {}, [](auto pair) { return pair.first; });
-        \\   return shaders;
+        \\std::ranges::sort(shaders, {}, [](auto pair) { return pair.first; });
+        \\return shaders;
         \\}(std::to_array<std::pair<std::string_view, std::string_view>>({
         \\
     );
@@ -50,7 +50,7 @@ pub fn main(init: std.process.Init) !void {
             const writer = &shader_inc_writer.interface;
 
             try writer.writeAll(
-                \\R"#('
+                \\R"#(
             );
             const shader_contents = try shaders_dir.readFileAlloc(io, entry.name, arena, .limited(1024 * 1024));
             try writer.writeAll(shader_contents);
@@ -62,7 +62,7 @@ pub fn main(init: std.process.Init) !void {
             try writer.flush();
         }
 
-        try w.print("{{ \"{s}\",\n", .{entry.name});
+        try w.print("{{\"{s}\",\n", .{entry.name});
         try w.print("#include \"./{s}.inc\"\n", .{entry.name});
         try w.writeAll("},\n");
     };

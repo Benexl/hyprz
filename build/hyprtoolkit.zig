@@ -20,6 +20,39 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
         .linkage = options.linkage,
     });
 
+    // hyprland expects the generated files to be in its root dir and hardcodes relative paths so we have to create a copy
+    const wf = b.addWriteFiles();
+    const hyprdir = wf.getDirectory();
+    const src_dir = wf.addCopyDirectory(upstream.path("src"), "src", .{
+        .include_extensions = &.{
+            ".h",    ".hpp",  ".c",    ".cpp",
+            ".glsl", ".frag", ".vert",
+        },
+    });
+    const includes_dir = wf.addCopyDirectory(upstream.path("include"), "include", .{
+        .include_extensions = &.{
+            ".h",    ".hpp",  ".c",    ".cpp",
+            ".glsl", ".frag", ".vert",
+        },
+    });
+    const protocols_dir = hyprdir.path(b, "protocols");
+
+    // generate shaders
+    const tool_generate_shader_includes = b.addExecutable(.{
+        .name = "generate-shader-includes",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/generate_shader_includes.zig"),
+            .target = options.target,
+            .optimize = options.optimize,
+        }),
+    });
+    const gen_shaders = b.addRunArtifact(tool_generate_shader_includes);
+    gen_shaders.addArg("--hyprtoolkit");
+    gen_shaders.addDirectoryArg2(upstream.path("./src/renderer/gl/shaders/glsl"), .{});
+    const shaders_output = gen_shaders.addOutputDirectoryArg2("shaders", .{});
+    _ = wf.addCopyDirectory(shaders_output, "src/renderer/shaders", .{});
+    lib.step.dependOn(&gen_shaders.step);
+
     lib.root_module.addCSourceFiles(.{
         .root = upstream.path(""),
         .files = files,
@@ -32,7 +65,6 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
         .target = options.target,
         .optimize = options.optimize,
     });
-    const protocols_wf = b.addWriteFiles();
 
     const hyprwayland_scanner_args: []const struct {
         args: []const []const u8,
@@ -63,13 +95,10 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
         run.addArgs(cmd.args);
         run.addFileArg2(cmd.path, .{});
         const dir = run.addOutputDirectoryArg2("protocols", .{});
-        _ = protocols_wf.addCopyDirectory(dir, "protocols", .{
+        _ = wf.addCopyDirectory(dir, "protocols", .{
             .include_extensions = &.{ ".cpp", ".hpp" },
         });
     }
-
-    const protocols_dir = protocols_wf.getDirectory().path(b, "protocols");
-    lib.step.dependOn(&protocols_wf.step);
 
     lib.root_module.addCSourceFiles(.{
         .root = protocols_dir,
@@ -95,15 +124,12 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
         .language = .cpp,
         .flags = cflags,
     });
-
-    const gen_shaders = b.addRunFile(upstream.path("scripts/generateShaderIncludes.sh"));
-    gen_shaders.setCwd(upstream.path(""));
-    lib.step.dependOn(&gen_shaders.step);
-
     lib.root_module.addIncludePath(protocols_dir);
-    lib.root_module.addIncludePath(upstream.path("src"));
-    lib.root_module.addIncludePath(upstream.path("include"));
+    lib.root_module.addIncludePath(src_dir);
+    lib.root_module.addIncludePath(includes_dir);
 
+    lib.root_module.addSystemIncludePath(b.graph.cwdRelativePath("/usr/include/c++/16"));
+    lib.root_module.addSystemIncludePath(b.graph.cwdRelativePath("/usr/include/c++/16/x86_64-pc-linux-gnu"));
     lib.root_module.addCMacro("HYPRTOOLKIT_VERSION", version);
     // lib.root_module.addCMacro("HYPRLAND_DEBUG", version);
 

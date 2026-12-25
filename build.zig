@@ -18,15 +18,6 @@ pub fn build(b: *std.Build) void {
         },
     });
 
-    _ = hyprdir_wf.addCopyFile(
-        upstream.path("scripts/generateShaderIncludes.sh"),
-        "scripts/generateShaderIncludes.sh",
-    );
-
-    const gen_shaders = b.addSystemCommand(&.{"sh"});
-    gen_shaders.addFileArg(hyprdir.path(b, "scripts/generateShaderIncludes.sh"));
-    gen_shaders.setCwd(hyprdir);
-
     const hyprprotocols_dir = hyprdir_wf.addCopyDirectory(upstream.path("protocols"), "protocols", .{ .include_extensions = &.{ ".h", ".hpp", ".c", ".cpp" } });
 
     _ = hyprdir_wf.add("src/version.h",
@@ -62,9 +53,21 @@ pub fn build(b: *std.Build) void {
             .link_libcpp = true,
         }),
     });
-    exe.step.dependOn(&gen_shaders.step);
-
     exe.root_module.addCMacro("HYPRLAND_VERSION", version);
+
+    const tool_generate_shader_includes = b.addExecutable(.{
+        .name = "generate-shader-includes",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/generate_shader_includes.zig"),
+            .target = target,
+            .optimize = optimize,
+        }),
+    });
+    const gen_shaders = b.addRunArtifact(tool_generate_shader_includes);
+    gen_shaders.addDirectoryArg2(upstream.path("src/render/shaders/glsl"), .{});
+    const shaders_output = gen_shaders.addOutputDirectoryArg2("shaders", .{});
+    _ = hyprdir_wf.addCopyDirectory(shaders_output, "src/render/shaders", .{});
+    exe.step.dependOn(&gen_shaders.step);
 
     exe.root_module.addCSourceFiles(.{
         .root = hyprdir,
@@ -256,6 +259,8 @@ const cflags: []const []const u8 = &.{
     "-Wno-narrowing",
     "-Wno-pointer-arith",
     "-frtti",
+    "-include",
+    "src/pch/pch.hpp",
 };
 
 const files: []const []const u8 = &.{

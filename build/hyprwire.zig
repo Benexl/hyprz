@@ -43,7 +43,9 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
         lib.root_module.linkSystemLibrary(system_lib, .{});
     }
 
-    lib.installHeadersDirectory(upstream.path("include/hyprwire"), "hyprwire", .{});
+    lib.installHeadersDirectory(upstream.path("include/hyprwire"), "hyprwire", .{
+        .include_extensions = &.{ ".h", ".hpp" },
+    });
 
     return lib;
 }

@@ -51,7 +51,9 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
         lib.root_module.linkSystemLibrary(system_lib, .{});
     }
 
-    lib.installHeadersDirectory(upstream.path("include/hyprtoolkit-lua"), "hyprtoolkit-lua", .{});
+    lib.installHeadersDirectory(upstream.path("include/hyprtoolkit-lua"), "hyprtoolkit-lua", .{
+        .include_extensions = &.{ ".h", ".hpp" },
+    });
 
     return lib;
 }

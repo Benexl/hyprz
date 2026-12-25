@@ -61,7 +61,7 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
     }
 
     lib.installHeadersDirectory(upstream.path("include/hyprcursor"), "hyprcursor", .{
-        .include_extensions = &.{ ".cpp", ".hpp" },
+        .include_extensions = &.{ ".h", ".hpp" },
     });
 
     return lib;

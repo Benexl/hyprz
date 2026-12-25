@@ -132,7 +132,9 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
         lib.root_module.linkSystemLibrary(system_lib, .{});
     }
 
-    lib.installHeadersDirectory(upstream.path("include/hyprtoolkit"), "hyprtoolkit", .{});
+    lib.installHeadersDirectory(upstream.path("include/hyprtoolkit"), "hyprtoolkit", .{
+        .include_extensions = &.{ ".h", ".hpp" },
+    });
 
     return lib;
 }

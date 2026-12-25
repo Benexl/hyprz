@@ -30,6 +30,8 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
     lib.root_module.addIncludePath(upstream.path("src"));
     lib.root_module.addIncludePath(upstream.path("include"));
 
+    lib.root_module.addSystemIncludePath(b.graph.cwdRelativePath("/usr/include/c++/16"));
+    lib.root_module.addSystemIncludePath(b.graph.cwdRelativePath("/usr/include/c++/16/x86_64-pc-linux-gnu"));
     lib.root_module.addCMacro("HYPRTOOLKIT_LUA_VERSION", version);
     lib.root_module.addCMacro("HYPRTOOLKIT_LUA_UPSTREAM_BRANCH", "main");
     // lib.root_module.addCMacro("HYPRLAND_DEBUG", version);

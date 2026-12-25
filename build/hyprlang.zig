@@ -39,6 +39,8 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
     lib.root_module.addIncludePath(upstream.path("src"));
     lib.root_module.addIncludePath(upstream.path("include"));
 
+    lib.root_module.addSystemIncludePath(b.graph.cwdRelativePath("/usr/include/c++/16"));
+    lib.root_module.addSystemIncludePath(b.graph.cwdRelativePath("/usr/include/c++/16/x86_64-pc-linux-gnu"));
     lib.root_module.addCMacro("hyprlang_VERSION", version);
     // lib.root_module.addCMacro("HYPRLAND_DEBUG", version);
 
@@ -48,6 +50,8 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
         .linkage = options.linkage,
     });
     lib.root_module.linkLibrary(hyprutils);
+
+    lib.root_module.linkSystemLibrary("stdc++", .{});
 
     lib.installHeadersDirectory(upstream.path("include"), "hyprlang", .{
         .include_extensions = &.{ ".h", ".hpp" },

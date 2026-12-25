@@ -28,9 +28,12 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
 
     lib.root_module.addIncludePath(upstream.path("src"));
 
+    lib.root_module.addSystemIncludePath(b.graph.cwdRelativePath("/usr/include/c++/16"));
+    lib.root_module.addSystemIncludePath(b.graph.cwdRelativePath("/usr/include/c++/16/x86_64-pc-linux-gnu"));
     lib.root_module.addCMacro("HYPRUTILS_VERSION", version);
     // lib.root_module.addCMacro("HYPRLAND_DEBUG", version);
 
+    lib.root_module.linkSystemLibrary("stdc++", .{});
     lib.root_module.linkSystemLibrary("pixman-1", .{});
 
     lib.installHeadersDirectory(upstream.path("include/hyprutils"), "hyprutils", .{

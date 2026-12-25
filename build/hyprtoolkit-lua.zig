@@ -81,8 +81,7 @@ const files: []const []const u8 = &.{
 };
 
 const system_libs: []const []const u8 = &.{
-    "stdc++",
-    "lua5.5",
+        "lua5.5",
     "drm",
     "pixman-1",
 };

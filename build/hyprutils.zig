@@ -32,8 +32,7 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
     lib.root_module.addCMacro("HYPRUTILS_VERSION", version);
     // lib.root_module.addCMacro("HYPRLAND_DEBUG", version);
 
-    lib.root_module.linkSystemLibrary("stdc++", .{});
-    lib.root_module.linkSystemLibrary("pixman-1", .{});
+        lib.root_module.linkSystemLibrary("pixman-1", .{});
 
     lib.installHeadersDirectory(upstream.path("include/hyprutils"), "hyprutils", .{
         .include_extensions = &.{ ".h", ".hpp" },

@@ -277,8 +277,7 @@ const files: []const []const u8 = &.{
 };
 
 const system_libs: []const []const u8 = &.{
-    "stdc++",
-    "EGL",
+        "EGL",
     "GLESv2",
     "wayland-client",
     "drm",

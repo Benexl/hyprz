@@ -26,7 +26,6 @@ pub fn addExecutable(b: *std.Build, options: Options) *std.Build.Step.Compile {
     @import("libstdcpp.zig").add(b, exe.root_module);
     exe.root_module.addCMacro("SCANNER_VERSION", version);
 
-    exe.root_module.linkSystemLibrary("stdc++", .{});
     exe.root_module.linkSystemLibrary("pugixml", .{});
 
     return exe;

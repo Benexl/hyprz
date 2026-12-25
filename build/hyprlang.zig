@@ -50,8 +50,7 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
     });
     lib.root_module.linkLibrary(hyprutils);
 
-    lib.root_module.linkSystemLibrary("stdc++", .{});
-
+    
     lib.installHeadersDirectory(upstream.path("include"), "hyprlang", .{
         .include_extensions = &.{ ".h", ".hpp" },
     });

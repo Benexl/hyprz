@@ -128,6 +128,5 @@ const files: []const []const u8 = &.{
 };
 
 const system_libs: []const []const u8 = &.{
-    "stdc++",
-    "ffi",
+        "ffi",
 };

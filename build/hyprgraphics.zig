@@ -84,8 +84,7 @@ const files: []const []const u8 = &.{
 };
 
 const system_libs: []const []const u8 = &.{
-    "stdc++",
-    "drm",
+        "drm",
     "pixman-1",
     "cairo",
     "pangocairo-1.0",

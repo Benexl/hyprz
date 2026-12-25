@@ -123,8 +123,7 @@ const files: []const []const u8 = &.{
 };
 
 const system_libs: []const []const u8 = &.{
-    "stdc++",
-    "zip",
+        "zip",
     "cairo",
     "cairo",
     "rsvg-2",

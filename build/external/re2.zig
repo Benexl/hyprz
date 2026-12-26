@@ -26,12 +26,14 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
         .flags = cflags,
     });
 
-    lib.root_module.addIncludePath(upstream.path(""));
-    lib.root_module.addSystemIncludePath(b.graph.cwdRelativePath("/usr/include"));
+    const abseil = @import("abseil.zig").addLibrary(b, .{
+        .target = options.target,
+        .optimize = options.optimize,
+        .linkage = options.linkage,
+    });
+    lib.root_module.linkLibrary(abseil);
 
-    for (system_libs) |system_lib| {
-        lib.root_module.linkSystemLibrary(system_lib, .{});
-    }
+    lib.root_module.addIncludePath(upstream.path(""));
 
     for (headers) |h| {
         _ = lib.installHeader(upstream.path(h), h);
@@ -72,11 +74,4 @@ const headers: []const []const u8 = &.{
     "re2/re2.h",
     "re2/set.h",
     "re2/stringpiece.h",
-};
-
-const system_libs: []const []const u8 = &.{
-    "absl_base",
-    "absl_hash",
-    "absl_strings",
-    "absl_synchronization",
 };

@@ -191,6 +191,21 @@ pub fn build(b: *std.Build) void {
         b.graph.cwdRelativePath("/usr/include/libei-1.0"),
     );
 
+    // link external deps
+    const muparser = @import("build/external/muparser.zig").addLibrary(b, .{
+        .target = target,
+        .optimize = optimize,
+    });
+    b.installArtifact(muparser);
+    exe.root_module.linkLibrary(muparser);
+
+    const re2 = @import("build/external/re2.zig").addLibrary(b, .{
+        .target = target,
+        .optimize = optimize,
+    });
+    b.installArtifact(re2);
+    exe.root_module.linkLibrary(re2);
+
     // link other hyprprojects
     const hyprutils = @import("build/hyprutils.zig").addLibrary(b, .{
         .target = target,
@@ -839,8 +854,6 @@ const system_libs: []const []const u8 = &.{
     "eis",
     "gbm",
     "gio-2.0",
-    "re2",
-    "muparser",
     "lcms2",
     "canberra",
     "udis86",

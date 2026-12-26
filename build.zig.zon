@@ -46,6 +46,14 @@
             .url = "https://github.com/hyprwm/hyprwire/archive/refs/heads/main.tar.gz",
             .hash = "N-V-__8AAALlBgC-vMpHWwry17_Mg2lq3q9NtYlsxRIC1oEw",
         },
+        .muparser = .{
+            .url = "https://github.com/beltoforion/muparser/archive/refs/heads/master.tar.gz",
+            .hash = "N-V-__8AAOs7CQCx-hYXj2mRUsKmY_g3xcGG76PbnpoN4rUy",
+        },
+        .re2 = .{
+            .url = "https://github.com/google/re2/archive/refs/heads/main.tar.gz",
+            .hash = "N-V-__8AACqOGQBjrBC0lQixzY6GvsGfP7YskJJOqxGPASZ4",
+        },
     },
     .minimum_zig_version = "0.17.1",
     .paths = .{""},

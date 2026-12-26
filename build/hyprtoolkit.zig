@@ -38,6 +38,17 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
     });
     const protocols_dir = hyprdir.path(b, "protocols");
 
+    // Upstream links libhyprtoolkit.so with -Wl,-Bsymbolic-functions so its internal
+    // global `CShader` doesn't get interposed by Hyprland's much larger `CShader`
+    // (which fills std::array<int, 158> with -1 and corrupts the heap).
+    // Zig 0.17 doesn't expose -Bsymbolic-functions on Step.Compile, so mark CShader hidden.
+    // _ = wf.add("ht_hide_cshader.hpp",
+    //     \\#pragma once
+    //     \\class __attribute__((visibility("hidden"))) CShader;
+    //     \\
+    // );
+    lib.root_module.addIncludePath(hyprdir);
+
     // generate shaders
     const tool_generate_shader_includes = b.addExecutable(.{
         .name = "generate-shader-includes",
@@ -182,6 +193,8 @@ const cflags: []const []const u8 = &.{
     "-Wno-missing-field-initializers",
     "-DHT_HIDDEN=public",
     "-Wno-missing-braces",
+    "-include",
+    "src/ht_hide_cshader.hpp",
 };
 
 const files: []const []const u8 = &.{

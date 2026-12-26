@@ -15,10 +15,11 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
             .target = options.target,
             .optimize = options.optimize,
             .link_libc = true,
-            .link_libcpp = true,
+            .link_libcpp = false,
         }),
         .linkage = options.linkage,
     });
+    @import("../libstdcpp.zig").add(b, lib);
 
     lib.root_module.addCSourceFiles(.{
         .root = upstream.path(""),

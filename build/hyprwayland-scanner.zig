@@ -14,9 +14,10 @@ pub fn addExecutable(b: *std.Build, options: Options) *std.Build.Step.Compile {
         .root_module = b.createModule(.{
             .target = options.target,
             .optimize = options.optimize,
-            .link_libcpp = true,
+            .link_libcpp = false,
         }),
     });
+    @import("libstdcpp.zig").add(b, exe);
 
     exe.root_module.addCSourceFile(.{
         .file = upstream.path("src/main.cpp"),

@@ -50,9 +50,10 @@ pub fn build(b: *std.Build) void {
         .root_module = b.createModule(.{
             .target = target,
             .optimize = optimize,
-            .link_libcpp = true,
+            .link_libcpp = false,
         }),
     });
+    @import("build/libstdcpp.zig").add(b, exe);
     exe.root_module.addCMacro("HYPRLAND_VERSION", version);
 
     const tool_generate_shader_includes = b.addExecutable(.{

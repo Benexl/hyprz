@@ -15,10 +15,11 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
         .root_module = b.createModule(.{
             .target = options.target,
             .optimize = options.optimize,
-            .link_libcpp = true,
+            .link_libcpp = false,
         }),
         .linkage = options.linkage,
     });
+    @import("libstdcpp.zig").add(b, lib);
 
     // hyprland expects the generated files to be in its root dir and hardcodes relative paths so we have to create a copy
     const wf = b.addWriteFiles();

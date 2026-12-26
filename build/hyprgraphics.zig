@@ -67,7 +67,6 @@ const files: []const []const u8 = &.{
     "src/image/formats/Bmp.cpp",
     "src/image/formats/Gif.cpp",
     "src/image/formats/Jpeg.cpp",
-    "src/image/formats/JpegXL.cpp",
     "src/image/formats/Png.cpp",
     "src/image/formats/Svg.cpp",
     "src/image/formats/Webp.cpp",
@@ -83,7 +82,7 @@ const files: []const []const u8 = &.{
 };
 
 const system_libs: []const []const u8 = &.{
-        "drm",
+    "drm",
     "pixman-1",
     "cairo",
     "pangocairo-1.0",
@@ -95,6 +94,5 @@ const system_libs: []const []const u8 = &.{
     "rsvg-2",
     "gif",
     "GLESv2",
-    "jxl",
     "heif",
 };

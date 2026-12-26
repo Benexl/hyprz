@@ -50,11 +50,11 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
     gen_shaders.addArg("--hyprtoolkit");
     gen_shaders.addDirectoryArg2(upstream.path("./src/renderer/gl/shaders/glsl"), .{});
     const shaders_output = gen_shaders.addOutputDirectoryArg2("shaders", .{});
-    _ = wf.addCopyDirectory(shaders_output, "src/renderer/shaders", .{});
+    _ = wf.addCopyDirectory(shaders_output, "src/renderer/gl/shaders", .{});
     lib.step.dependOn(&gen_shaders.step);
 
     lib.root_module.addCSourceFiles(.{
-        .root = upstream.path(""),
+        .root = hyprdir,
         .files = files,
         .language = .cpp,
         .flags = cflags,
@@ -151,6 +151,14 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
         .linkage = options.linkage,
     });
     lib.root_module.linkLibrary(hyprgraphics);
+
+    // external deps
+    const abseil = @import("external/abseil.zig").addLibrary(b, .{
+        .target = options.target,
+        .optimize = options.optimize,
+        .linkage = options.linkage,
+    });
+    lib.root_module.linkLibrary(abseil);
 
     for (system_libs) |system_lib| {
         lib.root_module.linkSystemLibrary(system_lib, .{});
@@ -276,7 +284,7 @@ const files: []const []const u8 = &.{
 };
 
 const system_libs: []const []const u8 = &.{
-        "EGL",
+    "EGL",
     "GLESv2",
     "wayland-client",
     "drm",
@@ -287,46 +295,4 @@ const system_libs: []const []const u8 = &.{
     "gbm",
     "xkbcommon",
     "iniparser",
-    // absl deps, a pain
-    "absl_raw_hash_set",
-    "absl_cord",
-    "absl_cordz_info",
-    "absl_cord_internal",
-    "absl_cordz_functions",
-    "absl_cordz_handle",
-    "absl_crc_cord_state",
-    "absl_crc32c",
-    "absl_crc_internal",
-    "absl_base_cpu_detect",
-    "absl_str_format_internal",
-    "absl_hash",
-    "absl_city",
-    "absl_hashtablez_sampler",
-    "absl_exponential_biased",
-    "absl_synchronization",
-    "absl_graphcycles_internal",
-    "absl_kernel_timeout_internal",
-    "absl_stacktrace",
-    "absl_symbolize",
-    "absl_debugging_internal",
-    "absl_demangle_internal",
-    "absl_demangle_rust",
-    "absl_decode_rust_punycode",
-    "absl_utf8_for_code_point",
-    "absl_malloc_internal",
-    "absl_tracing_internal",
-    "absl_time",
-    "absl_civil_time",
-    "absl_strings",
-    "absl_strings_internal",
-    "absl_int128",
-    "absl_base",
-    // "abrt",
-    "absl_spinlock_wait",
-    "absl_source_location",
-    "absl_time_zone",
-    "absl_throw_delegate",
-    "absl_raw_logging_internal",
-    "absl_log_severity",
-    "absl_hardening",
 };

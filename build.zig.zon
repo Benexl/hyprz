@@ -54,6 +54,42 @@
             .url = "https://github.com/google/re2/archive/refs/heads/main.tar.gz",
             .hash = "N-V-__8AACqOGQBjrBC0lQixzY6GvsGfP7YskJJOqxGPASZ4",
         },
+        .abseil = .{
+            .url = "https://github.com/abseil/abseil-cpp/archive/refs/heads/master.tar.gz",
+            .hash = "N-V-__8AAHezvgAaasd5Myv-z9E989SLivO5BHoTSGXaaj80",
+        },
+        .harfbuzz = .{
+            .url = "https://github.com/harfbuzz/harfbuzz/archive/refs/heads/main.tar.gz",
+            .hash = "N-V-__8AAL_SeQaNHx5vwTChM-YVZGlSYX6KI7E4ERmZi4N6",
+        },
+        .freetype = .{
+            .url = "https://gitlab.freedesktop.org/freetype/freetype/-/archive/master/freetype-master.tar.gz?ref_type=heads",
+            .hash = "N-V-__8AAETIsACvIm6tNQAtPXm9LXVmFeE7U0DGXUGicM6X",
+        },
+        .libjxl = .{
+            .url = "https://github.com/libjxl/libjxl/archive/refs/heads/main.tar.gz",
+            .hash = "N-V-__8AANKUZwCvRL0gUcxv0LolMUhOzoeN7EhTdWthpKQj",
+        },
+        .libde265 = .{
+            .url = "https://github.com/strukturag/libde265/archive/refs/heads/master.tar.gz",
+            .hash = "N-V-__8AABexGwCKwi8n_67XEk7ecSTQ102Uk9aApNJRiMG_",
+        },
+        .libheif = .{
+            .url = "https://github.com/strukturag/libheif/archive/refs/heads/master.tar.gz",
+            .hash = "N-V-__8AAAaxlQD2k8WSS4nTD-JDee7bv1H2S58zoio_d0YV",
+        },
+        .icu = .{
+            .url = "https://github.com/unicode-org/icu/archive/refs/heads/main.tar.gz",
+            .hash = "N-V-__8AAL53KhJk1YpzHx8gZ4IrlRNdviWWp72k5ZJXGVoc",
+        },
+        .openh264 = .{
+            .url = "https://github.com/cisco/openh264/archive/refs/heads/master.tar.gz",
+            .hash = "N-V-__8AAFMJVgStaUWa3ncG96-3olDEqBlDHhi9taiPD0K5",
+        },
+        .x264 = .{
+            .url = "http://ftp.videolan.org/pub/videolan/x265/x265_4.2.tar.gz",
+            .hash = "N-V-__8AAHQk5wAVCV67Vyuvi5VSB1ePcley_qMQHrkNB12N",
+        },
     },
     .minimum_zig_version = "0.17.1",
     .paths = .{""},

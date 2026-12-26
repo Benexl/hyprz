@@ -192,6 +192,13 @@ pub fn build(b: *std.Build) void {
     );
 
     // link external deps
+    const harfbuzz = @import("build/external/harfbuzz.zig").addLibrary(b, .{
+        .target = target,
+        .optimize = optimize,
+    });
+    b.installArtifact(harfbuzz);
+    exe.root_module.linkLibrary(harfbuzz);
+
     const muparser = @import("build/external/muparser.zig").addLibrary(b, .{
         .target = target,
         .optimize = optimize,
@@ -844,7 +851,6 @@ const system_libs: []const []const u8 = &.{
     "cairo",
     "pango-1.0",
     "pangocairo-1.0",
-    "harfbuzz",
     "gobject-2.0",
     "glib-2.0",
     "pixman-1",

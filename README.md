@@ -71,7 +71,7 @@ just build
 And in case you are stuck a proof that it worked on my machine (also what you
 should have after running either commands):
 
-<summary>
+<details> <!-- rumdl-disable-line no-inline-html -->
 ```txt
 zig-out
 ├── lib
@@ -340,7 +340,7 @@ zig-out
     ├── start
     └── hyprland
 ```
-</summary>
+</details>
 
 But seriously in case there are issues feel free to open them. However, as of
 now I want to focus on the other goals after the next Zig release which brings

@@ -1,0 +1,7 @@
+HyprZ
+hyprdeps
+hyprstatic
+hyprwindows
+i7
+libstd
+subdeps

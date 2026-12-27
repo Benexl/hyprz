@@ -1,15 +1,15 @@
 # HyprZ
 
-https://github.com/user-attachments/assets/53e1c0cd-535c-4c08-b3d8-fa5f686a2797
+<https://github.com/user-attachments/assets/53e1c0cd-535c-4c08-b3d8-fa5f686a2797>
 
 An experiment to see if we can get hyprland statically compiling on windows
 (hyprwindows :) cause why not.
 
 This started as a way for me to get more familiar with the Zig build system and
 what better way to get good at something than using it for something unorthodox.
-(and a twitter post that showed a new feature that made gap less look cool, that
-is merged borders. Plus remembering what happened last time I built from source.
-Though when I was finally done found out it wasn't merged yet dang it. But at
+(and a twitter post that showed a new feature that made gap less look cool,
+merged borders. Plus remembering what happened last time I built from source.
+Though when I was finally done found out it wasn't merged yet, dang it. But at
 least I achieved my main goal of getting good at using the Zig build system :)
 
 ## Goals Include

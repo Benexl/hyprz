@@ -19,7 +19,7 @@ source. Though when I was finally done found out it wasn't merged yet dang it )
 - [ ] Support running distros with less frequent update cycles like Ubuntu
 - [ ] Enable the ability for people to have multiple profiles of hyprland but with different dotfiles <!-- rumdl-disable-line line-length -->
 - [ ] Easily test someone's dotfiles without it breaking your own configuration
-- [ ] Get hyprland running on windows (WSL supports Wayland; so it should be feasible given the Wayland protocol supports a Wayland compositor running another Wayland compositor) <!-- rumdl-disable-line line-length -->
+- [ ] Get hyprland running on windows (WSL supports Wayland; so it should be feasible given that Wayland protocol supports a Wayland compositor running another Wayland compositor) <!-- rumdl-disable-line line-length -->
 
 ## What Works
 

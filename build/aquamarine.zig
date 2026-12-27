@@ -70,7 +70,7 @@ pub fn addLibrary(b: *std.Build, options: Options) *std.Build.Step.Compile {
     });
 
     // generate HWDATA
-    // may need to open an issue in zig cause like this is to hackish
+    // temporary workaround will be fixed in upcoming release
     const hwdata_string = b.run(&.{
         "sh",
         "-c",
@@ -161,7 +161,7 @@ const files: []const []const u8 = &.{
 };
 
 const system_libs: []const []const u8 = &.{
-        "drm",
+    "drm",
     "pixman-1",
     "seat",
     "wayland-client",

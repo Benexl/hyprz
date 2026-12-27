@@ -30,7 +30,7 @@ You can build and run hyprland from source and all its dependencies with one com
 It takes about 16 minutes to compile on my machine. (though hyprland is a big
 project but would be nice if we can reduce it, was really annoying as I tried to
 figure things out; since everything would be redone from scratch, that is
-compiling hyprland itself). Also, my machine(i7 10th gen) isn't that powerful so
+compiling hyprland itself). My machine (i7 10th gen) isn't that powerful so
 your mileage may vary.
 
 Currently builds everything maybe nice to add optionally building some stuff.

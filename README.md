@@ -1,27 +1,31 @@
 # HyprZ
 
 An experiment to see if we can get hyprland statically compiling on windows
-(hyprwindows :) cause why not.
+(hyprwindows, obviously :) cause why not.
 
 This started as a way for me to get more familiar with the Zig build system and
 what better way to get good at something than using it for something unorthodox.
-(and a twitter post that showed a new feature that made me gap less look cool,
+(and a twitter post that showed a new feature that made gap less look cool,
 that is merged borders. Plus me remembering what happened last time I built from
-source. Though when I was finally done found out it wasn't merge yet dang it )
+source. Though when I was finally done found out it wasn't merged yet dang it )
 
-Goals include:
+## Goals Include
 
 - [x] Test if my idea is sane with an MVP
 - [ ] Making it easier to compile hyprland from source and try out interesting forks / PRs. <!-- rumdl-disable-line line-length -->
 - [ ] Automatic nightly CI builds of hyprland and its ecosystem
 - [ ] All hyprdeps and subdeps ported to Zig build system so we can get fully hyprstatic binaries <!-- rumdl-disable-line line-length -->
-- [ ] Ability for dotfile maintainers to statically package their dotfiles together with hyprland in either an app image or tarball with a boot script. <!-- rumdl-disable-line line-length -->
+- [ ] Ability for dotfile maintainers to statically package their dotfiles together with hyprland in either an AppImage or tarball with a boot script. <!-- rumdl-disable-line line-length -->
 - [ ] Support running distros with less frequent update cycles like Ubuntu
 - [ ] Enable the ability for people to have multiple profiles of hyprland but with different dotfiles <!-- rumdl-disable-line line-length -->
-- [ ] Easily test someones dotfiles without it breaking your own configuration
+- [ ] Easily test someone's dotfiles without it breaking your own configuration
 - [ ] Get hyprland running on windows (WSL supports Wayland; so it should be feasible given the Wayland protocol supports a Wayland compositor running another Wayland compositor) <!-- rumdl-disable-line line-length -->
 
-Current cons:
+## What Works
+
+You can build and run hyprland from source and all its dependencies with one command.
+
+## Current Cons
 
 It takes about 16 minutes to compile on my machine. (though hyprland is a big
 project but would be nice if we can reduce it, was really annoying as I tried to
@@ -31,16 +35,18 @@ your mileage may vary.
 
 Currently builds everything maybe nice to add optionally building some stuff.
 
-We still link gnu libstd++ cause all CPP dependencies need to be compiled with
+We still link GNU libstd++ cause all CPP dependencies need to be compiled with
 the same C++ standard library and we haven't ported all dependencies. So my
-hands are tired here for now. (as such may not work on distros with long release
+hands are tired here for now. (As such, may not work on distros with long release
 cycles like Ubuntu)
+
+Build Assumes standard Linux paths. (more accurately what worked on my machine :)
 
 ## Getting Started
 
 ### Required Dependencies
 
-- Zig compiler (yeah whats this doing here in a pure c++ project I wonder :)
+- Zig 0.17.1 compiler (yeah whats this doing here in a pure c++ project I wonder :)
 - Sh - running hyprland dev scripts (though plans exist to replace it with a Zig tool as has been done already for shader gen) <!-- rumdl-disable-line line-length -->
 - System dependencies I haven't ported yet (check the build scripts grep `linkSystemLibrary`)
 
@@ -65,6 +71,7 @@ just build
 And in case you are stuck a proof that it worked on my machine (also what you
 should have after running either commands):
 
+<summary>
 ```txt
 zig-out
 ├── lib
@@ -333,10 +340,11 @@ zig-out
     ├── start
     └── hyprland
 ```
+</summary>
 
 But seriously in case there are issues feel free to open them. However, as of
 now I want to focus on the other goals after the next Zig release which brings
 in some stuff(like `addConfigHeader` supporting `LazyPath`) that will make
 things a whole lot nicer (plus also taking a break). So please refrain from
-opening issues or PRs on achieving the stated goals till Zig 0.18.0 and only do
+opening issues or PRs on achieving the stated goals until Zig 0.18.0 and only do
 so when the current way doesn't work(can be fixed minimally).

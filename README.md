@@ -1,7 +1,7 @@
 # HyprZ
 
 An experiment to see if we can get hyprland statically compiling on windows
-(hyprwindows, obviously :) cause why not.
+(hyprwindows :) cause why not.
 
 This started as a way for me to get more familiar with the Zig build system and
 what better way to get good at something than using it for something unorthodox.

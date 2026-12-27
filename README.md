@@ -1,5 +1,7 @@
 # HyprZ
 
+https://github.com/user-attachments/assets/53e1c0cd-535c-4c08-b3d8-fa5f686a2797
+
 An experiment to see if we can get hyprland statically compiling on windows
 (hyprwindows :) cause why not.
 

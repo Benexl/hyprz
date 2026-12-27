@@ -6,7 +6,7 @@ An experiment to see if we can get hyprland statically compiling on windows
 This started as a way for me to get more familiar with the Zig build system and
 what better way to get good at something than using it for something unorthodox.
 (and a twitter post that showed a new feature that made gap less look cool,
-that is merged borders. Plus me remembering what happened last time I built from
+that is merged borders. Plus remembering what happened last time I built from
 source. Though when I was finally done found out it wasn't merged yet dang it )
 
 ## Goals Include

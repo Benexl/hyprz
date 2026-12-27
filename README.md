@@ -7,9 +7,10 @@ An experiment to see if we can get hyprland statically compiling on windows
 
 This started as a way for me to get more familiar with the Zig build system and
 what better way to get good at something than using it for something unorthodox.
-(and a twitter post that showed a new feature that made gap less look cool,
-that is merged borders. Plus remembering what happened last time I built from
-source. Though when I was finally done found out it wasn't merged yet dang it )
+(and a twitter post that showed a new feature that made gap less look cool, that
+is merged borders. Plus remembering what happened last time I built from source.
+Though when I was finally done found out it wasn't merged yet dang it. But at
+least I achieved my main goal of getting good at using the Zig build system :)
 
 ## Goals Include
 
@@ -18,7 +19,7 @@ source. Though when I was finally done found out it wasn't merged yet dang it )
 - [ ] Automatic nightly CI builds of hyprland and its ecosystem
 - [ ] All hyprdeps and subdeps ported to Zig build system so we can get fully hyprstatic binaries <!-- rumdl-disable-line line-length -->
 - [ ] Ability for dotfile maintainers to statically package their dotfiles together with hyprland in either an AppImage or tarball with a boot script. <!-- rumdl-disable-line line-length -->
-- [ ] Support running distros with less frequent update cycles like Ubuntu
+- [ ] Support running on distros with less frequent update cycles like Ubuntu
 - [ ] Enable the ability for people to have multiple profiles of hyprland but with different dotfiles <!-- rumdl-disable-line line-length -->
 - [ ] Easily test someone's dotfiles without it breaking your own configuration
 - [ ] Get hyprland running on windows (WSL supports Wayland; so it should be feasible given that Wayland protocol supports a Wayland compositor running another Wayland compositor) <!-- rumdl-disable-line line-length -->

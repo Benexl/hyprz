@@ -40,11 +40,6 @@ pub fn build(b: *std.Build) void {
 
     _ = hyprdir_wf.addCopyFile(upstream.path("example/hyprland.lua"), "example/hyprland.lua");
 
-    // other executables paths
-    _ = hyprdir_wf.addCopyDirectory(upstream.path("hyprctl"), "hyprctl", .{ .include_extensions = &.{ ".h", ".hpp", ".c", ".cpp" } });
-    _ = hyprdir_wf.addCopyDirectory(upstream.path("hyprpm"), "hyprpm", .{ .include_extensions = &.{ ".h", ".hpp", ".c", ".cpp" } });
-    _ = hyprdir_wf.addCopyDirectory(upstream.path("start"), "start", .{ .include_extensions = &.{ ".h", ".hpp", ".c", ".cpp" } });
-
     const exe = b.addExecutable(.{
         .name = "hyprland",
         .root_module = b.createModule(.{
@@ -267,6 +262,146 @@ pub fn build(b: *std.Build) void {
         exe.root_module.linkSystemLibrary(system_lib, .{});
     }
     b.installArtifact(exe);
+
+    // Build hyprctl
+    const hyprctl_upstream = upstream.path("hyprctl");
+
+    const hyprctl_wf = b.addWriteFiles();
+    const hyprctl_dir = hyprctl_wf.getDirectory();
+    const hyprctl_src = hyprctl_wf.addCopyDirectory(hyprctl_upstream.path(b, "src"), "src", .{ .include_extensions = &.{ ".h", ".hpp", ".c", ".cpp" } });
+
+    const hyprctl = b.addExecutable(.{
+        .name = "hyprctl",
+        .root_module = b.createModule(.{
+            .target = target,
+            .optimize = optimize,
+            .link_libcpp = false,
+        }),
+    });
+    @import("build/libstdcpp.zig").add(b, hyprctl);
+
+    hyprctl.root_module.addCSourceFiles(.{
+        .root = hyprctl_dir,
+        .files = &.{
+            "hw-protocols/hyprpaper_core-client.cpp",
+            "src/hyprpaper/Hyprpaper.cpp",
+            "src/main.cpp",
+        },
+        .language = .cpp,
+        .flags = &.{"-std=c++26"},
+    });
+
+    const hyprwire = @import("build/hyprwire.zig");
+    const hyprwire_mod = hyprwire.addLibrary(b, .{
+        .target = target,
+        .optimize = optimize,
+    });
+    b.installArtifact(hyprwire_mod);
+
+    const hyprwire_exe = hyprwire.addExecutable(b, .{
+        .target = target,
+        .optimize = optimize,
+    });
+    b.installArtifact(hyprwire_exe);
+
+    const hyprctl_run_generate_protocols = b.addRunArtifact(hyprwire_exe);
+    hyprctl_run_generate_protocols.addArgs(&.{"--client"});
+    hyprctl_run_generate_protocols.addFileArg2(hyprctl_upstream.path(b, "hw-protocols/hyprpaper_core.xml"), .{});
+    const hyprctl_protocols = hyprctl_wf.addCopyDirectory(
+        hyprctl_run_generate_protocols.addOutputDirectoryArg2("hw-protocols", .{}),
+        "hw-protocols",
+        .{ .include_extensions = &.{ ".cpp", ".hpp", ".h", ".c" } },
+    );
+    hyprctl.step.dependOn(&hyprctl_run_generate_protocols.step);
+    hyprctl.step.dependOn(&hyprctl_wf.step);
+
+    hyprctl.root_module.addIncludePath(hyprctl_src);
+    hyprctl.root_module.addIncludePath(hyprctl_protocols);
+
+    hyprctl.root_module.linkLibrary(re2);
+    hyprctl.root_module.linkLibrary(hyprutils);
+    hyprctl.root_module.linkLibrary(hyprwire_mod);
+
+    hyprctl.root_module.linkSystemLibrary("readline", .{});
+
+    b.installArtifact(hyprctl);
+
+    // Build hyprpm
+    const hyprpm_upstream = upstream.path("hyprpm");
+
+    const hyprpm_wf = b.addWriteFiles();
+    const hyprpm_dir = hyprpm_wf.getDirectory();
+    const hyprpm_src = hyprpm_wf.addCopyDirectory(hyprpm_upstream.path(b, "src"), "src", .{ .include_extensions = &.{ ".h", ".hpp", ".c", ".cpp" } });
+
+    const hyprpm = b.addExecutable(.{
+        .name = "hyprpm",
+        .root_module = b.createModule(.{
+            .target = target,
+            .optimize = optimize,
+            .link_libcpp = false,
+        }),
+    });
+    @import("build/libstdcpp.zig").add(b, hyprpm);
+
+    hyprpm.root_module.addCSourceFiles(.{
+        .root = hyprpm_dir,
+        .files = &.{
+            "src/main.cpp",
+            "src/core/DataState.cpp",
+            "src/core/HyprlandSocket.cpp",
+            "src/core/Manifest.cpp",
+            "src/core/Plugin.cpp",
+            "src/core/PluginManager.cpp",
+            "src/helpers/Sys.cpp",
+            "src/progress/CProgressBar.cpp",
+        },
+        .language = .cpp,
+        .flags = &.{ "-std=c++23", "-Wno-narrowing" },
+    });
+    hyprpm.step.dependOn(&hyprpm_wf.step);
+
+    hyprpm.root_module.addIncludePath(hyprpm_src);
+
+    hyprpm.root_module.linkLibrary(hyprutils);
+
+    hyprpm.root_module.linkSystemLibrary("tomlplusplus", .{});
+
+    b.installArtifact(hyprpm);
+
+    // Build start
+    const start_upstream = upstream.path("start");
+
+    const start_wf = b.addWriteFiles();
+    const start_dir = start_wf.getDirectory();
+    const start_src = start_wf.addCopyDirectory(start_upstream.path(b, "src"), "src", .{ .include_extensions = &.{ ".h", ".hpp", ".c", ".cpp" } });
+
+    const start = b.addExecutable(.{
+        .name = "start",
+        .root_module = b.createModule(.{
+            .target = target,
+            .optimize = optimize,
+            .link_libcpp = false,
+        }),
+    });
+    @import("build/libstdcpp.zig").add(b, start);
+
+    start.root_module.addCSourceFiles(.{
+        .root = start_dir,
+        .files = &.{
+            "src/core/Instance.cpp",
+            "src/helpers/Nix.cpp",
+            "src/main.cpp",
+        },
+        .language = .cpp,
+        .flags = &.{ "-std=c++26", "-Wno-narrowing" },
+    });
+    start.step.dependOn(&start_wf.step);
+
+    start.root_module.addIncludePath(start_src);
+
+    start.root_module.linkLibrary(hyprutils);
+
+    b.installArtifact(start);
 }
 
 const cflags: []const []const u8 = &.{

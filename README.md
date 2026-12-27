@@ -46,7 +46,7 @@ Build Assumes standard Linux paths. (more accurately what worked on my machine :
 
 ### Required Dependencies
 
-- Zig 0.17.1 compiler (yeah whats this doing here in a pure c++ project I wonder :)
+- Zig 0.17.1 compiler (yeah whats this doing here in a pure c++ project I wonder :) <!-- rumdl-disable-line line-length -->
 - Sh - running hyprland dev scripts (though plans exist to replace it with a Zig tool as has been done already for shader gen) <!-- rumdl-disable-line line-length -->
 - System dependencies I haven't ported yet (check the build scripts grep `linkSystemLibrary`)
 
